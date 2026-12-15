@@ -1,6 +1,6 @@
 // Links handed out by the copy buttons point at the raw file on GitHub,
 // so they keep working even if the site moves somewhere else.
-const RAW_BASE = 'https://raw.githubusercontent.com/Pontoi/aio-profile-pictures/main/';
+const RAW_BASE = 'https://raw.githubusercontent.com/Pontoi/profile-pictures/main/';
 
 const state = {
   all: [],

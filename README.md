@@ -2,19 +2,19 @@
 
 1,601 profile pictures from [Xperience](https://xperience-app.com/avatars), sorted by show/movie, with a tiny gallery to browse and copy them.
 
-**Live site:** https://pontoi.github.io/aio-profile-pictures/
+**Live site:** https://pontoi.github.io/profile-pictures/
 
 Click a picture to preview it, or use the copy button to get a direct image link:
 
 ```text
-https://raw.githubusercontent.com/Pontoi/aio-profile-pictures/main/avatars/bluey/bingo-bluey.webp
+https://raw.githubusercontent.com/Pontoi/profile-pictures/main/avatars/bluey/bingo-bluey.webp
 ```
 
 ## Run it locally
 
 ```bash
-git clone https://github.com/Pontoi/aio-profile-pictures.git
-cd aio-profile-pictures
+git clone https://github.com/Pontoi/profile-pictures.git
+cd profile-pictures
 python3 -m http.server 8080
 ```
 
