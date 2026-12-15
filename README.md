@@ -2,19 +2,25 @@
 
 Catalog of profile-picture avatars downloaded from <https://xperience-app.com/avatars> on 2026-12-15, via the site's catalog API (`/api/avatars`) and CDN (`cdn.xperience-app.com`).
 
-**Total:** 1601 avatars across 124 categories. Every image is listed with its id, name, slug, category, original URL, dimensions and local path in [`manifest.json`](./manifest.json).
+**Total:** 1601 avatars across 126 show/movie/collection folders. Full metadata for every image (id, name, category, original URL, dimensions, local path) is in [`manifest.json`](./manifest.json).
 
 ## Layout
 
 ```
-avatars/<category>/<source>/<name>.webp
+avatars/<show-or-movie>/<name>.webp
 manifest.json
-CATEGORIES.md   # full category index with counts
+CATEGORIES.md   # full index of folders with counts
 ```
 
-Images are grouped first by **category** (show, franchise or collection), then by **source** (`netflix`, `hbo-max`, `paramount-plus`, `disney-plus`, `nuvio`, `football`, `custom`). The 11 avatars without a category are under `avatars/uncategorized/`.
+Each folder under `avatars/` is a show, movie, franchise or collection. The 6 images that could not be confidently assigned to a title are in `avatars/uncategorized/`.
+
+## Folders
+
+Browse all 124 folders in [`CATEGORIES.md`](./CATEGORIES.md), or directly in [`avatars/`](./avatars).
 
 ## Sources
+
+Images came from these catalog sources (no longer used as folders):
 
 | Source | Count |
 | --- | ---: |
@@ -26,12 +32,9 @@ Images are grouped first by **category** (show, franchise or collection), then b
 | `disney-plus` | 62 |
 | `custom` | 43 |
 
-## Categories
-
-Browse all 124 categories in [`CATEGORIES.md`](./CATEGORIES.md), or directly in [`avatars/`](./avatars).
-
 ## Notes
 
 - All images are WebP, downloaded byte-for-byte from the original CDN URLs listed in `manifest.json`.
-- `previous_path` in `manifest.json` records the original `avatars/<source>/<slug>.webp` location from the first commit.
+- 5 filenames got a `-<source>` suffix because two different images shared the same name in a folder (e.g. `disney/stitch-disney-plus.webp` and `disney/stitch-nuvio.webp`).
+- `manifest.json` keeps `source` and `previous_path` for traceability.
 - Avatar artwork and likenesses belong to their respective rights holders; this repository is an unmodified mirror of the site's public catalog.
