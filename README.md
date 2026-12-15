@@ -16,7 +16,7 @@ Each folder under `avatars/` is a show, movie, franchise or collection. The 6 im
 
 ## Folders
 
-Browse all 124 folders in [`CATEGORIES.md`](./CATEGORIES.md), or directly in [`avatars/`](./avatars).
+Browse all 126 folders in [`CATEGORIES.md`](./CATEGORIES.md), or directly in [`avatars/`](./avatars).
 
 ## Sources
 
