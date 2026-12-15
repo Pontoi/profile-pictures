@@ -170,7 +170,20 @@ a { color: inherit; }
 .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .icon-btn svg { width: 18px; height: 18px; }
 
-.theme-btn { justify-self: end; }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: end;
+}
+
+.github-link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.github-link svg { width: 19px; height: 19px; }
+
 :root[data-theme="light"] .icon-moon { display: none; }
 :root[data-theme="dark"] .icon-sun { display: none; }
 
