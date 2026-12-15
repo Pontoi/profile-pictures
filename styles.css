@@ -85,7 +85,6 @@ a { color: inherit; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
   min-width: 0;
   text-decoration: none;
   color: var(--text);
@@ -95,19 +94,6 @@ a { color: inherit; }
   justify-self: start;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 8px;
-  color: #fff;
-  background: linear-gradient(135deg, #0071e3, #5e5ce6);
-  box-shadow: 0 2px 6px rgba(0, 113, 227, .3);
-  flex: none;
-}
-
-.brand-mark svg { width: 17px; height: 17px; }
 .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .search {
