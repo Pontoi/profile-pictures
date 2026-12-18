@@ -9,6 +9,7 @@ const state = {
   category: 'all',
   query: '',
   view: [],
+  rendered: 0,
   lightboxIndex: -1,
 };
 
@@ -37,7 +38,10 @@ const els = {
   toast: $('#toast'),
   toastText: $('#toastText'),
   footCount: $('#footCount'),
+  sentinel: $('#sentinel'),
 };
+
+const BATCH = 'IntersectionObserver' in window ? 48 : 1601;
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -65,18 +69,25 @@ function prettyName(raw) {
   return words.filter((w, i) => w.toLowerCase() !== (words[i - 1] || '').toLowerCase()).join(' ');
 }
 
-// One manifest, one fetch. Everything after this is just filtering.
+// data.json is generated from manifest.json and only carries what the grid needs.
 async function load() {
-  const res = await fetch('manifest.json');
-  if (!res.ok) throw new Error('manifest ' + res.status);
-  const manifest = await res.json();
+  const res = await fetch('data.json');
+  if (!res.ok) throw new Error('data ' + res.status);
+  const data = await res.json();
 
-  state.all = manifest.map((a) => ({
-    name: prettyName(a.name || a.slug),
-    category: a.category_slug || 'uncategorized',
-    categoryName: a.category || 'Uncategorized',
-    file: a.local_path,
-  })).sort((a, b) => collator.compare(a.name, b.name));
+  state.all = [];
+  for (const c of data.categories) {
+    for (const [name, filename] of c.avatars) {
+      state.all.push({
+        name: prettyName(name),
+        category: c.slug,
+        categoryName: c.name,
+        file: 'avatars/' + c.slug + '/' + filename,
+        thumb: 'thumbs/' + c.slug + '/' + filename,
+      });
+    }
+  }
+  state.all.sort((a, b) => collator.compare(a.name, b.name));
 
   const groups = new Map();
   for (const a of state.all) {
@@ -192,27 +203,55 @@ function render() {
     els.grid.innerHTML = '';
     els.grid.hidden = true;
     els.empty.hidden = false;
+    els.sentinel.hidden = true;
     return;
   }
 
   els.grid.hidden = false;
   els.empty.hidden = true;
+  els.grid.innerHTML = '';
+  state.rendered = 0;
+  renderMore();
+}
 
-  // 1600 tiles is fine for innerHTML; swapping the whole grid keeps the JS small.
+// Paint a screenful or two at a time so iOS isn't decoding 1600 images at once.
+function renderMore() {
+  const list = state.view;
+  if (state.rendered >= list.length) {
+    els.sentinel.hidden = true;
+    return;
+  }
+
+  const start = state.rendered;
+  const end = Math.min(start + BATCH, list.length);
   let html = '';
-  for (let i = 0; i < list.length; i++) {
+  for (let i = start; i < end; i++) {
     const a = list[i];
-    const delay = Math.min(i, 16) * 14;
+    const delay = Math.min(i - start, 12) * 12;
     html += `<article class="avatar" style="animation-delay:${delay}ms">` +
       `<button class="avatar-open" type="button" data-open="${i}" aria-label="Preview ${esc(a.name)}">` +
-        `<span class="avatar-media"><img src="${esc(a.file)}" alt="${esc(a.name)}" loading="lazy" decoding="async"></span>` +
+        `<span class="avatar-media"><img src="${esc(a.thumb)}" alt="${esc(a.name)}" width="256" height="256" loading="lazy" decoding="async"></span>` +
         `<span class="avatar-name" title="${esc(a.name)}">${esc(a.name)}</span>` +
       `</button>` +
       `<button class="copy-btn" type="button" data-copy="${i}" aria-label="Copy link for ${esc(a.name)}" title="Copy image link">${ICON_LINK}${ICON_CHECK}</button>` +
     `</article>`;
   }
-  els.grid.innerHTML = html;
+
+  els.grid.insertAdjacentHTML('beforeend', html);
+  state.rendered = end;
+
+  if (state.rendered >= list.length) {
+    els.sentinel.hidden = true;
+    io.unobserve(els.sentinel);
+  } else {
+    els.sentinel.hidden = false;
+    // re-observe in case the sentinel is still on screen after a short batch
+    io.unobserve(els.sentinel);
+    io.observe(els.sentinel);
+  }
 }
+
+let io = null;
 
 let toastTimer;
 function showToast(text) {
@@ -266,6 +305,7 @@ function openLightbox(index) {
   if (!a) return;
   state.lightboxIndex = index;
 
+  els.lbImg.decoding = 'async';
   els.lbImg.src = a.file;
   els.lbImg.alt = a.name;
   els.lbName.textContent = a.name;
@@ -352,15 +392,29 @@ function trapFocus(e, container) {
 function init() {
   load().catch((err) => {
     console.error(err);
-    els.grid.innerHTML = '<p class="loading">Couldn’t load manifest.json. If you opened this straight from disk, run a tiny local server instead.</p>';
+    els.grid.innerHTML = '<p class="loading">Couldn’t load data.json. If you opened this straight from disk, run a tiny local server instead.</p>';
     els.subtitle.textContent = 'Something went wrong';
   });
 
   els.grid.addEventListener('click', onGridClick);
 
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) renderMore();
+    }, { rootMargin: '800px 0px' });
+    io.observe(els.sentinel);
+  } else {
+    io = { observe() {}, unobserve() {} };
+    els.sentinel.hidden = true;
+  }
+
+  let searchTimer;
   els.search.addEventListener('input', () => {
-    state.query = els.search.value;
-    render();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.query = els.search.value;
+      render();
+    }, 90);
   });
 
   els.categoryList.addEventListener('click', (e) => {
